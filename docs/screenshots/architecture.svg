@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f4f7fb"/>
+  <text x="480" y="55" text-anchor="middle" font-family="Arial" font-size="26" fill="#13263d">VAB Architecture</text>
+  <rect x="60" y="110" width="220" height="120" rx="14" fill="#ffffff" stroke="#1f7a8c" stroke-width="3"/>
+  <text x="170" y="155" text-anchor="middle" font-family="Arial" font-size="20" fill="#13263d">Browser / MVC UI</text>
+  <text x="170" y="190" text-anchor="middle" font-family="Arial" font-size="15" fill="#52606d">French interface</text>
+  <rect x="370" y="110" width="220" height="120" rx="14" fill="#ffffff" stroke="#1f7a8c" stroke-width="3"/>
+  <text x="480" y="155" text-anchor="middle" font-family="Arial" font-size="20" fill="#13263d">ASP.NET Core</text>
+  <text x="480" y="190" text-anchor="middle" font-family="Arial" font-size="15" fill="#52606d">MVC, Identity, SignalR</text>
+  <rect x="680" y="110" width="220" height="120" rx="14" fill="#ffffff" stroke="#1f7a8c" stroke-width="3"/>
+  <text x="790" y="155" text-anchor="middle" font-family="Arial" font-size="20" fill="#13263d">SQL Server</text>
+  <text x="790" y="190" text-anchor="middle" font-family="Arial" font-size="15" fill="#52606d">EF Core migrations</text>
+  <line x1="280" y1="170" x2="370" y2="170" stroke="#52606d" stroke-width="4"/>
+  <line x1="590" y1="170" x2="680" y2="170" stroke="#52606d" stroke-width="4"/>
+  <rect x="370" y="300" width="220" height="110" rx="14" fill="#edf7f7" stroke="#1f7a8c" stroke-width="3"/>
+  <text x="480" y="345" text-anchor="middle" font-family="Arial" font-size="20" fill="#13263d">External pdf.co</text>
+  <text x="480" y="380" text-anchor="middle" font-family="Arial" font-size="15" fill="#52606d">Uploaded PDFs leave the app</text>
+  <line x1="480" y1="230" x2="480" y2="300" stroke="#52606d" stroke-width="4"/>
+</svg>

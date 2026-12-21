@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540">
+  <rect width="960" height="540" fill="#f4f7fb"/>
+  <rect width="220" height="540" fill="#13263d"/>
+  <rect x="220" width="740" height="70" fill="#ffffff"/>
+  <text x="250" y="43" font-family="Arial" font-size="24" fill="#13263d">VAB - Fictitious Dashboard</text>
+  <text x="30" y="80" font-family="Arial" font-size="16" fill="#ffffff">Agent Saisie</text>
+  <rect x="250" y="100" width="210" height="130" rx="12" fill="#ffffff"/>
+  <rect x="480" y="100" width="210" height="130" rx="12" fill="#ffffff"/>
+  <rect x="710" y="100" width="210" height="130" rx="12" fill="#ffffff"/>
+  <text x="270" y="140" font-family="Arial" font-size="16" fill="#52606d">Sales arrival</text>
+  <text x="270" y="190" font-family="Arial" font-size="36" fill="#1f7a8c">12</text>
+  <text x="500" y="140" font-family="Arial" font-size="16" fill="#52606d">Offer records</text>
+  <text x="500" y="190" font-family="Arial" font-size="36" fill="#1f7a8c">8</text>
+  <text x="730" y="140" font-family="Arial" font-size="16" fill="#52606d">PNC commission</text>
+  <text x="730" y="190" font-family="Arial" font-size="36" fill="#1f7a8c">TND 420</text>
+  <rect x="250" y="260" width="670" height="220" rx="12" fill="#ffffff"/>
+  <polyline points="280,430 360,390 440,405 520,330 600,350 680,290 760,310 880,260" fill="none" stroke="#1f7a8c" stroke-width="5"/>
+  <text x="250" y="515" font-family="Arial" font-size="14" fill="#52606d">All names and numbers are fictitious.</text>
+</svg>

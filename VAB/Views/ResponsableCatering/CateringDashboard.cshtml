@@ -1,4 +1,4 @@
-﻿@model IEnumerable<dynamic>
+@model IEnumerable<dynamic>
 
 @{
     Layout = null;
@@ -86,9 +86,9 @@
                                             <i class="material-icons">supervisor_account</i> Account Settings
                                         </a>
                                         <div class="menu-dropdown-divider"></div>
-                                        <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">exit_to_app</i> Logout
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                                 else
@@ -109,7 +109,7 @@
                             <i class="material-icons mr-2">supervisor_account</i> Account Settings
                         </a>
                     </li>
-                    <li><a asp-controller="Account" asp-action="Logout"><i class="material-icons mr-2">exit_to_app</i>Logout</a></li>
+                    <li><form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-link p-0" style="border:0;background:none;text-align:left"><i class="material-icons mr-2">exit_to_app</i>Logout</button></form></li>
                 </ul>
             </div>
         </div>

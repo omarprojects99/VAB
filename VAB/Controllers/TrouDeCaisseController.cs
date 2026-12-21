@@ -9,10 +9,12 @@ namespace VAB.Controllers
     public class TrouDeCaisseController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<TrouDeCaisseController> _logger;
 
-        public TrouDeCaisseController(ApplicationDbContext context)
+        public TrouDeCaisseController(ApplicationDbContext context, ILogger<TrouDeCaisseController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // Dashboard - Overview of all cash shortages
@@ -75,7 +77,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = $"Erreur lors de la détection: {ex.Message}"
+                    message = "Une erreur s'est produite lors de la détection."
                 });
             }
         }
@@ -116,7 +118,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = $"Erreur: {ex.Message}"
+                    message = "Une erreur s'est produite."
                 });
             }
         }
@@ -194,7 +196,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = $"Erreur: {ex.Message}"
+                    message = "Une erreur s'est produite."
                 });
             }
         }
@@ -225,7 +227,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = $"Erreur: {ex.Message}"
+                    message = "Une erreur s'est produite."
                 });
             }
         }

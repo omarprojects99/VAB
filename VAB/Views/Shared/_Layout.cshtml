@@ -9,6 +9,11 @@
     <link rel="stylesheet" href="~/VAB.styles.css" asp-append-version="true" />
 </head>
 <body>
+    @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+    @{
+        var antiforgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    }
+    <meta name="request-verification-token" content="@antiforgeryToken">
     
     <div class="container">
         <main role="main" class="pb-3">

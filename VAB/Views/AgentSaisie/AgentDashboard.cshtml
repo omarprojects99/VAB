@@ -1,4 +1,4 @@
-﻿@model dynamic
+@model VAB.ViewModel.AgentSaisieDashboardViewModel
 @using System.Security.Claims
 @using Microsoft.EntityFrameworkCore
 @inject Microsoft.AspNetCore.Identity.UserManager<VAB.Models.User> UserManager
@@ -375,10 +375,10 @@
                                             Paramètres du compte
                                         </a>
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item text-danger" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">logout</i>
                                             Déconnexion
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                                 else
@@ -408,9 +408,9 @@
                         </a>
                     </li>
                     <li>
-                        <a asp-controller="Account" asp-action="Logout">
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-link p-0" style="border:0;background:none;text-align:left">
                             <i class="material-icons mr-2">logout</i> Déconnexion
-                        </a>
+                        </button></form>
                     </li>
                 </ul>
             </div>
@@ -534,7 +534,7 @@
                                     <i class="material-icons">flight_land</i>
                                 </div>
                                 <div class="mr-5">
-                                    <h5>@ViewBag.CountSalesArriveeThisMonth</h5>
+                                    <h5>@Model.CountSalesArriveeThisMonth</h5>
                                     <p class="mb-0">État des ventes arrivées ce mois</p>
                                 </div>
                             </div>
@@ -554,7 +554,7 @@
                                     <i class="material-icons">flight_land</i>
                                 </div>
                                 <div class="mr-5">
-                                    <h5>@ViewBag.CountOffersArriveeThisMonth</h5>
+                                    <h5>@Model.CountOffersArriveeThisMonth</h5>
                                     <p class="mb-0">État des offres arrivées ce mois</p>
                                 </div>
                             </div>
@@ -574,7 +574,7 @@
                                     <i class="material-icons">flight_takeoff</i>
                                 </div>
                                 <div class="mr-5">
-                                    <h5>@ViewBag.CountSalesDepartThisMonth</h5>
+                                    <h5>@Model.CountSalesDepartThisMonth</h5>
                                     <p class="mb-0">État des ventes départ ce mois</p>
                                 </div>
                             </div>
@@ -594,7 +594,7 @@
                                     <i class="material-icons">flight_takeoff</i>
                                 </div>
                                 <div class="mr-5">
-                                    <h5>@ViewBag.CountOffersDepartThisMonth</h5>
+                                    <h5>@Model.CountOffersDepartThisMonth</h5>
                                     <p class="mb-0">État des offres départ ce mois</p>
                                 </div>
                             </div>
@@ -791,10 +791,10 @@
                         labels: ['Ventes Arrivée', 'Offres Arrivée', 'Ventes Départ', 'Offres Départ'],
                         datasets: [{
                             data: [
-        @ViewBag.CountSalesArriveeThisMonth,
-        @ViewBag.CountOffersArriveeThisMonth,
-        @ViewBag.CountSalesDepartThisMonth,
-        @ViewBag.CountOffersDepartThisMonth
+        @Model.CountSalesArriveeThisMonth,
+        @Model.CountOffersArriveeThisMonth,
+        @Model.CountSalesDepartThisMonth,
+        @Model.CountOffersDepartThisMonth
                             ],
                             backgroundColor: [
                                 '#17a2b8',

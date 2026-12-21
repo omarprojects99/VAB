@@ -12,12 +12,20 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddTwilioServices();
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(options =>
+{
+    options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
+});
 builder.Services.AddScoped<ITrouDeCaisseService, TrouDeCaisseService>();
 builder.Services.AddScoped<IRedevanceService, RedevanceService>();
 builder.Services.AddScoped<IRedevanceAnalyticsService, RedevanceAnalyticsService>();
+builder.Services.AddScoped<IAgentSaisieDashboardService, AgentSaisieDashboardService>();
+builder.Services.AddScoped<VAB.Services.IPdfCoService, VAB.Services.PdfCoService>();
 builder.Services.AddSignalR(); // Add SignalR
-builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("PdfCo", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
 builder.Services.AddLogging(logging =>
 {
     logging.AddConsole(); // Log to console for debugging
@@ -56,6 +64,13 @@ builder.Services.ConfigureApplicationCookie(options =>
 //#endregion                                                   pdf extractor
 
 var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    await using var migrationScope = app.Services.CreateAsyncScope();
+    var dbContext = migrationScope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
 
 var adminEmail = app.Configuration["AdminBootstrap:Email"]?.Trim();
 var adminPassword = app.Configuration["AdminBootstrap:Password"];
@@ -138,6 +153,81 @@ else
     }
 
     app.Logger.LogInformation("Administrator account bootstrap completed for {Email}.", adminEmail);
+}
+
+if (app.Environment.IsDevelopment())
+{
+    await using var demoScope = app.Services.CreateAsyncScope();
+    var roleManager = demoScope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+    var userManager = demoScope.ServiceProvider.GetRequiredService<UserManager<User>>();
+
+    var demoUsers = new[]
+    {
+        new { Role = "Admin", Key = "DemoUsers:Admin", Email = "demo.admin@tunisair.example", Name = "Demo Admin" },
+        new { Role = "AgentSaisie", Key = "DemoUsers:AgentSaisie", Email = "demo.agent@tunisair.example", Name = "Demo Agent Saisie" },
+        new { Role = "ResponsableCatering", Key = "DemoUsers:ResponsableCatering", Email = "demo.catering@tunisair.example", Name = "Demo Responsable Catering" },
+        new { Role = "DGF", Key = "DemoUsers:DGF", Email = "demo.dgf@tunisair.example", Name = "Demo DGF" }
+    };
+
+    foreach (var demoUser in demoUsers)
+    {
+        if (!await roleManager.RoleExistsAsync(demoUser.Role))
+        {
+            var roleResult = await roleManager.CreateAsync(new IdentityRole(demoUser.Role));
+            if (!roleResult.Succeeded)
+            {
+                app.Logger.LogError("Could not create demo role {Role}: {Errors}",
+                    demoUser.Role,
+                    string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+                continue;
+            }
+        }
+
+        var password = app.Configuration[$"{demoUser.Key}:Password"];
+        if (string.IsNullOrWhiteSpace(password))
+        {
+            app.Logger.LogWarning("Demo user {Email} skipped. Configure {Key}:Password in User Secrets.",
+                demoUser.Email,
+                demoUser.Key);
+            continue;
+        }
+
+        var user = await userManager.FindByEmailAsync(demoUser.Email);
+        if (user == null)
+        {
+            user = new User
+            {
+                UserName = demoUser.Email,
+                Email = demoUser.Email,
+                EmailConfirmed = true,
+                IsActive = true,
+                NomPrenom = demoUser.Name
+            };
+
+            var createResult = await userManager.CreateAsync(user, password);
+            if (!createResult.Succeeded)
+            {
+                app.Logger.LogError("Could not create demo user {Email}: {Errors}",
+                    demoUser.Email,
+                    string.Join("; ", createResult.Errors.Select(error => error.Description)));
+                continue;
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(user, demoUser.Role))
+        {
+            var roleResult = await userManager.AddToRoleAsync(user, demoUser.Role);
+            if (!roleResult.Succeeded)
+            {
+                app.Logger.LogError("Could not assign demo role {Role} to {Email}: {Errors}",
+                    demoUser.Role,
+                    demoUser.Email,
+                    string.Join("; ", roleResult.Errors.Select(error => error.Description)));
+            }
+        }
+    }
+
+    app.Logger.LogInformation("Development demo-user seed completed.");
 }
 
 // Configure the HTTP request pipeline.

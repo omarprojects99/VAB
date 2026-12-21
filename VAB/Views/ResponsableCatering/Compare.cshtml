@@ -1,4 +1,4 @@
-﻿@*
+@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @{
@@ -395,9 +395,9 @@
                                             <i class="material-icons">supervisor_account</i> Account Settings
                                         </a>
                                         <div class="menu-dropdown-divider"></div>
-                                        <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">exit_to_app</i> Logout
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                                 else
@@ -417,7 +417,7 @@
                             <i class="material-icons mr-2">supervisor_account</i> Account Settings
                         </a>
                     </li>
-                    <li><a asp-controller="Account" asp-action="Logout"><i class="material-icons mr-2">exit_to_app</i>Logout</a></li>
+                    <li><form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-link p-0" style="border:0;background:none;text-align:left"><i class="material-icons mr-2">exit_to_app</i>Logout</button></form></li>
                 </ul>
             </div>
         </div>
@@ -560,7 +560,7 @@
                                 <p class="content-text">Comparez les rapports de ventes entre le départ et l’arrivée pour identifier les écarts.</p>
                             </div>
                             <div class="content-fragment fragment-cta">
-                                <a asp-controller="ResponsableCatering" asp-action="CompareCatring" class="cta-link">
+                                <a asp-controller="ResponsableCatering" asp-action="CompareCatering" class="cta-link">
                                     <div class="cta-box"></div>
                                     <span class="cta-text">OUVRE COMPARISON</span>
                                 </a>

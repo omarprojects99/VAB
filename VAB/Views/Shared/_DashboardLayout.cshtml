@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="utf-8">
@@ -30,6 +30,11 @@
     <link rel="stylesheet" href="~/css/responsive.css">
 </head>
 <body>
+    @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+    @{
+        var antiforgeryToken = Antiforgery.GetAndStoreTokens(Context).RequestToken;
+    }
+    <meta name="request-verification-token" content="@antiforgeryToken">
     <!-- Header -->
     <header>
         <div class="header">
@@ -79,9 +84,9 @@
                                             </a>
                                         }
                                         <div class="menu-dropdown-divider"></div>
-                                        <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">exit_to_app</i> Logout
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                             </li>

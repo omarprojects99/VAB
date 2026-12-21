@@ -1,22 +1,28 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using System.IO;
+using System.Text;
 using Newtonsoft.Json.Linq;
 using VAB.Models;
 using VAB.Data;
 using Microsoft.EntityFrameworkCore;
+using VAB.Services;
 
 public class PdfController : Controller
 {
-    private readonly string apiKey = "[REDACTED]";
     private readonly ApplicationDbContext _context;
+    private readonly ILogger<PdfController> _logger;
+    private readonly IPdfCoService _pdfCoService;
+    private const long MaxUploadSize = 10 * 1024 * 1024;
 
-    public PdfController(ApplicationDbContext context)
+    public PdfController(ApplicationDbContext context, ILogger<PdfController> logger, IPdfCoService pdfCoService)
     {
         _context = context;
+        _logger = logger;
+        _pdfCoService = pdfCoService;
     }
 
     [HttpPost]
@@ -24,45 +30,68 @@ public class PdfController : Controller
     {
         if (uploadedFile == null || uploadedFile.Length == 0)
         {
-            TempData["Error"] = "Veuillez télécharger un fichier PDF ou image valide.";
+            TempData["Error"] = "Veuillez sélectionner un fichier PDF valide.";
+            return RedirectToAction("Extract", "AgentSaisie");
+        }
+
+        if (uploadedFile.Length > MaxUploadSize)
+        {
+            TempData["Error"] = "Le fichier PDF ne doit pas dépasser 10 Mo.";
+            return RedirectToAction("Extract", "AgentSaisie");
+        }
+
+        var extension = Path.GetExtension(uploadedFile.FileName);
+        if (!string.Equals(extension, ".pdf", StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(uploadedFile.ContentType, "application/pdf", StringComparison.OrdinalIgnoreCase))
+        {
+            TempData["Error"] = "Seuls les fichiers PDF sont acceptés.";
             return RedirectToAction("Extract", "AgentSaisie");
         }
 
         try
         {
-            // Upload file to PDF.co
-            var uploadResult = await UploadFileToPdfCo(uploadedFile);
-            if (!uploadResult.success)
+            await using var signatureStream = uploadedFile.OpenReadStream();
+            var signature = new byte[5];
+            var bytesRead = await signatureStream.ReadAsync(signature, 0, signature.Length);
+            if (bytesRead != signature.Length ||
+                Encoding.UTF8.GetString(signature) != "%PDF-")
             {
-                TempData["Error"] = "Échec du téléchargement du fichier: " + uploadResult.error;
+                TempData["Error"] = "Le fichier fourni n'est pas un PDF valide.";
+                return RedirectToAction("Extract", "AgentSaisie");
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Erreur lors de la validation de la signature du PDF.");
+            TempData["Error"] = "Le fichier PDF n'a pas pu être validé.";
+            return RedirectToAction("Extract", "AgentSaisie");
+        }
+
+        try
+        {
+            var extractionResult = await _pdfCoService.UploadAndExtractAsync(uploadedFile, HttpContext.RequestAborted);
+            if (!extractionResult.Success)
+            {
+                TempData["Error"] = extractionResult.ErrorMessage ?? "Une erreur s'est produite lors de l'extraction.";
                 return RedirectToAction("Extract", "AgentSaisie");
             }
 
-            // Extract table from uploaded file URL
-            var tableResult = await ExtractTableFromPdf(uploadResult.url);
-            if (!tableResult.success)
-            {
-                TempData["Error"] = "Échec de l'extraction du tableau: " + tableResult.error;
-                return RedirectToAction("Extract", "AgentSaisie");
-            }
-
-            // Parse the JSON and create a simple table structure
-            var tableData = ParseJsonToTable(tableResult.data);
+            var tableData = ParseJsonToTable(extractionResult.JsonData!);
 
             // Store data in session instead of TempData to avoid header size issues
             HttpContext.Session.SetString("TableData", Newtonsoft.Json.JsonConvert.SerializeObject(tableData));
-            HttpContext.Session.SetString("RawJson", tableResult.data);
+            HttpContext.Session.SetString("RawJson", extractionResult.JsonData!);
             HttpContext.Session.SetString("FileName", uploadedFile.FileName);
 
             ViewBag.TableData = tableData;
-            ViewBag.RawJson = tableResult.data;
+            ViewBag.RawJson = extractionResult.JsonData;
             ViewBag.FileName = uploadedFile.FileName;
 
             return View("TableResult");
         }
         catch (Exception ex)
         {
-            TempData["Error"] = "Une erreur s'est produite lors de l'extraction: " + ex.Message;
+            TempData["Error"] = "Une erreur s'est produite lors de l'extraction.";
             return RedirectToAction("Extract", "AgentSaisie");
         }
     }
@@ -124,12 +153,12 @@ public class PdfController : Controller
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"❌ Erreur lors de la sauvegarde: {ex.Message}");
-            Console.WriteLine($"❌ Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
             return Json(new
             {
                 success = false,
-                message = "Une erreur s'est produite lors de la sauvegarde: " + ex.Message
+                message = "Une erreur s'est produite lors de la sauvegarde."
             });
         }
     }
@@ -169,7 +198,7 @@ public class PdfController : Controller
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Erreur lors de l'analyse JSON: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
         }
 
         return table;
@@ -282,68 +311,6 @@ public class PdfController : Controller
         return $"PDF-{timestamp}-{random}";
     }
 
-    private async Task<(bool success, string url, string error)> UploadFileToPdfCo(IFormFile file)
-    {
-        using (var client = new HttpClient())
-        {
-            client.DefaultRequestHeaders.Add("x-api-key", apiKey);
-
-            using (var content = new MultipartFormDataContent())
-            using (var stream = file.OpenReadStream())
-            {
-                content.Add(new StreamContent(stream), "file", file.FileName);
-
-                var response = await client.PostAsync("https://api.pdf.co/v1/file/upload", content);
-                var json = await response.Content.ReadAsStringAsync();
-                var obj = JObject.Parse(json);
-
-                if (obj["error"].Value<bool>() == false)
-                {
-                    return (true, obj["url"].Value<string>(), null);
-                }
-                else
-                {
-                    return (false, null, obj["message"].Value<string>());
-                }
-            }
-        }
-    }
-
-    private async Task<(bool success, string data, string error)> ExtractTableFromPdf(string fileUrl)
-    {
-        using (var client = new HttpClient())
-        {
-            client.DefaultRequestHeaders.Add("x-api-key", apiKey);
-
-            var payload = new
-            {
-                url = fileUrl,
-                pages = "0-",
-                inline = true,
-                async = false,
-                tableDetection = true,
-                outputFormat = "json"
-            };
-
-            var content = new StringContent(Newtonsoft.Json.JsonConvert.SerializeObject(payload));
-            content.Headers.ContentType = new MediaTypeHeaderValue("application/json");
-
-            var response = await client.PostAsync("https://api.pdf.co/v1/pdf/convert/to/json", content);
-            var json = await response.Content.ReadAsStringAsync();
-            var obj = JObject.Parse(json);
-
-            if (obj["error"].Value<bool>() == false)
-            {
-                var extractedData = obj["body"].ToString();
-                return (true, extractedData, null);
-            }
-            else
-            {
-                return (false, null, obj["message"].Value<string>());
-            }
-        }
-    }
-
     public IActionResult TableResult()
     {
         return View();
@@ -382,7 +349,7 @@ public class PdfController : Controller
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Erreur lors de la récupération des détails: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
             return BadRequest("Erreur lors du chargement des détails");
         }
     }
@@ -408,7 +375,7 @@ public class PdfController : Controller
         }
         catch (Exception ex)
         {
-            Console.WriteLine($"Erreur lors de la suppression: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
             return Json(new { success = false, message = "Une erreur s'est produite" });
         }
     }

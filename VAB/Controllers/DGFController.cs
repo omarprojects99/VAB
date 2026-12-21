@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VAB.Models;
 using VAB.ViewModel;
@@ -18,12 +18,14 @@ namespace VAB.Controllers
         private readonly ApplicationDbContext _context;
         private readonly HttpClient _httpClient;
         private readonly ITwilioSmsService _twilioSmsService;
+        private readonly ILogger<DGFController> _logger;
 
-        public DGFController(ApplicationDbContext context, IHttpClientFactory httpClientFactory, ITwilioSmsService twilioSmsService)
+        public DGFController(ApplicationDbContext context, IHttpClientFactory httpClientFactory, ITwilioSmsService twilioSmsService, ILogger<DGFController> logger)
         {
             _context = context;
             _httpClient = httpClientFactory.CreateClient();
             _twilioSmsService = twilioSmsService;
+            _logger = logger;
         }
 
         public async Task<IActionResult> Dashboard(DateTime? dateDebut, DateTime? dateFin)
@@ -240,10 +242,11 @@ namespace VAB.Controllers
                 // Return JSON response for AJAX requests
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
-                    return Json(new { success = false, message = "Erreur lors de la sauvegarde: " + ex.Message });
+                    return Json(new { success = false, message = "Une erreur s'est produite lors de la sauvegarde." });
                 }
 
-                TempData["Error"] = "Erreur lors de la sauvegarde: " + ex.Message;
+                TempData["Error"] = "Une erreur s'est produite lors de la sauvegarde.";
+                _logger.LogError(ex, "Erreur lors de la sauvegarde.");
                 return View("CalculateCommission", model);
             }
         }
@@ -518,8 +521,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in DetectTrouDeCaisse: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 throw;
             }
         }
@@ -564,16 +567,16 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error saving trou de caisse: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 // Return JSON response for AJAX requests
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
                 {
-                    return Json(new { success = false, message = "Erreur lors de l'enregistrement: " + ex.Message });
+                    return Json(new { success = false, message = "Une erreur s'est produite lors de l'enregistrement." });
                 }
 
-                TempData["Error"] = "Erreur lors de l'enregistrement: " + ex.Message;
+                TempData["Error"] = "Une erreur s'est produite lors de l'enregistrement.";
+                _logger.LogError(ex, "Erreur lors de l'enregistrement.");
                 return View("DetectTrouDeCaisse", model);
             }
         }
@@ -679,7 +682,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = "Erreur lors de l'application: " + ex.Message });
+                return Json(new { success = false, message = "Une erreur s'est produite lors de l'application." });
             }
         }
 
@@ -816,9 +819,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ Error in auto detection: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-                return Json(new { success = false, message = "Erreur lors de la détection automatique: " + ex.Message });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return Json(new { success = false, message = "Une erreur s'est produite lors de la détection automatique." });
             }
         }
 
@@ -871,8 +874,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in debug: {ex.Message}");
-                return Json(new { success = false, message = ex.Message });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return Json(new { success = false, message = "Une erreur s'est produite." });
             }
         }
 
@@ -966,8 +969,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error creating trou de caisse: {ex.Message}");
-                return Json(new { success = false, message = $"Erreur: {ex.Message}" });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return Json(new { success = false, message = "Une erreur s'est produite." });
             }
         }
 
@@ -1308,7 +1311,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = "Erreur lors de l'envoi du SMS: " + ex.Message
+                    message = "Une erreur s'est produite lors de l'envoi du SMS."
                 });
             }
         }
@@ -1401,7 +1404,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = "Erreur lors de la génération de l'aperçu: " + ex.Message
+                    message = "Une erreur s'est produite lors de la génération de l'aperçu."
                 });
             }
 

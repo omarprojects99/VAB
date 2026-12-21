@@ -1,19 +1,14 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using VAB.Services;
 using VAB.Data;
 using VAB.Models;
 using VAB.ViewModel;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using System;
-using System.Linq;
-using System.Threading.Tasks;
-using VAB.Models;
-using VAB.ViewModel;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -31,65 +26,41 @@ namespace VAB.Controllers
         private readonly UserManager<User> _userManager;
         private readonly SignInManager<User> _signInManager;
         private readonly ILogger<AgentSaisieController> _logger;
+        private readonly IAgentSaisieDashboardService _dashboardService;
 
-        public AgentSaisieController(ApplicationDbContext context, UserManager<User> userManager, SignInManager<User> signInManager, ILogger<AgentSaisieController> logger)
+        public AgentSaisieController(
+            ApplicationDbContext context,
+            UserManager<User> userManager,
+            SignInManager<User> signInManager,
+            ILogger<AgentSaisieController> logger,
+            IAgentSaisieDashboardService dashboardService)
         {
             _context = context;
             _userManager = userManager;
             _signInManager = signInManager;
             _logger = logger;
+            _dashboardService = dashboardService;
 
         }
 
         // GET: AgentSaisie/AgentDashboard
-        public IActionResult AgentDashboard()
+        public async Task<IActionResult> AgentDashboard()
         {
-
-
             try
             {
-                var now = DateTime.Now; // May 23, 2025, 02:27 AM CET
-                var startOfMonth = new DateTime(now.Year, now.Month, 1); // May 1, 2025
-                var startOfNextMonth = startOfMonth.AddMonths(1); // June 1, 2025
-
-                // Count EtatDesOffresArrivee for this month
-                var countOffersArriveeThisMonth = _context.EtatDesOffresArrivee
-                    .Where(e => e.DateEdition >= startOfMonth && e.DateEdition < startOfNextMonth)
-                    .Count();
-
-                // Count EtatDesOffresDepart for this month
-                var countOffersDepartThisMonth = _context.EtatDesOffresDepart
-                    .Where(e => e.DateEdition >= startOfMonth && e.DateEdition < startOfNextMonth)
-                    .Count();
-
-                // Count EtatDesVentesArrivee for this month
-                var countSalesArriveeThisMonth = _context.EtatDesVentesArrivee
-                    .Where(e => e.DateEdition >= startOfMonth && e.DateEdition < startOfNextMonth)
-                    .Count();
-
-                // Count EtatDesVentesDepart for this month
-                var countSalesDepartThisMonth = _context.EtatDesVentesDepart
-                    .Where(e => e.DateEdition >= startOfMonth && e.DateEdition < startOfNextMonth)
-                    .Count();
-
-                ViewBag.CountOffersArriveeThisMonth = countOffersArriveeThisMonth;
-                ViewBag.CountOffersDepartThisMonth = countOffersDepartThisMonth;
-                ViewBag.CountSalesArriveeThisMonth = countSalesArriveeThisMonth;
-                ViewBag.CountSalesDepartThisMonth = countSalesDepartThisMonth;
+                var now = DateTime.Now;
+                var model = await _dashboardService.GetMonthlyCountsAsync(now, HttpContext.RequestAborted);
 
                 _logger.LogInformation("Counts for {Month}/{Year}: OffersArrivee={OffersArrivee}, OffersDepart={OffersDepart}, SalesArrivee={SalesArrivee}, SalesDepart={SalesDepart}",
-                    now.Month, now.Year, countOffersArriveeThisMonth, countOffersDepartThisMonth, countSalesArriveeThisMonth, countSalesDepartThisMonth);
+                    now.Month, now.Year, model.CountOffersArriveeThisMonth, model.CountOffersDepartThisMonth,
+                    model.CountSalesArriveeThisMonth, model.CountSalesDepartThisMonth);
 
-                return View();
+                return View(model);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error fetching dashboard counts");
-                ViewBag.CountOffersArriveeThisMonth = 0;
-                ViewBag.CountOffersDepartThisMonth = 0;
-                ViewBag.CountSalesArriveeThisMonth = 0;
-                ViewBag.CountSalesDepartThisMonth = 0;
-                return View();
+                return View(new AgentSaisieDashboardViewModel());
             }
         }
 
@@ -577,8 +548,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"General error: {ex.Message}");
-                ViewBag.ErrorMessage = $"Erreur lors de l'enregistrement de l'état: {ex.Message}";
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ViewBag.ErrorMessage = "Une erreur s'est produite lors de l'enregistrement de l'état.";
+                _logger.LogError(ex, "Erreur lors de l'enregistrement de l'état.");
                 return PartialView("AddEtatDeVenteDepart", vm);
             }
         }
@@ -992,8 +964,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"General error: {ex.Message}");
-                ViewBag.ErrorMessage = $"Erreur lors de l'enregistrement de l'état: {ex.Message}";
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ViewBag.ErrorMessage = "Une erreur s'est produite lors de l'enregistrement de l'état.";
+                _logger.LogError(ex, "Erreur lors de l'enregistrement de l'état.");
                 return PartialView("AddEtatDeVenteArrivee", vm);
             }
         }
@@ -1024,7 +997,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"GetEtatDesVentesArrivee Error: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, new { error = "Erreur serveur lors de la récupération des états." });
             }
         }
@@ -1057,7 +1030,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"GetEtatDesVentesArrivee Error: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, new { error = "Erreur serveur lors de la récupération des états." });
             }
         }
@@ -1088,7 +1061,7 @@ namespace VAB.Controllers
             catch (Exception ex)
             {
                 // Optional: log ex
-                return BadRequest("Erreur lors de la suppression : " + ex.Message);
+                return BadRequest("Une erreur s'est produite lors de la suppression.");
             }
         }
 
@@ -1113,7 +1086,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                return Json(new { success = false, message = ex.Message });
+                return Json(new { success = false, message = "Une erreur s'est produite." });
             }
         }
         [HttpGet]
@@ -2307,8 +2280,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"General error: {ex.Message}");
-                ViewBag.ErrorMessage = $"Erreur lors de l'enregistrement de l'état: {ex.Message}";
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ViewBag.ErrorMessage = "Une erreur s'est produite lors de l'enregistrement de l'état.";
+                _logger.LogError(ex, "Erreur lors de l'enregistrement de l'état.");
                 return PartialView("_EditEtatDeVenteArrivee", vm);
             }
         }

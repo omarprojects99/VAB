@@ -1,4 +1,4 @@
-﻿@model List<List<string>>
+@model List<List<string>>
 @using System.Security.Claims
 @using Microsoft.EntityFrameworkCore
 @inject Microsoft.AspNetCore.Identity.UserManager<VAB.Models.User> UserManager
@@ -455,10 +455,10 @@
                                             Paramètres du compte
                                         </a>
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item text-danger" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">logout</i>
                                             Déconnexion
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                             </li>
@@ -483,9 +483,9 @@
                         </a>
                     </li>
                     <li>
-                        <a asp-controller="Account" asp-action="Logout">
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="btn btn-link p-0" style="border:0;background:none;text-align:left">
                             <i class="material-icons mr-2">exit_to_app</i>Déconnexion
-                        </a>
+                        </button></form>
                     </li>
                 </ul>
             </div>

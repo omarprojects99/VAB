@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
@@ -52,7 +52,7 @@ namespace VAB.Controllers
         {
             return View();
         }
-        public IActionResult CompareCatring()
+        public IActionResult CompareCatering()
         {
             return View();
         }
@@ -91,7 +91,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"GetEtatDesVentesArrivee Error: Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, new { error = "Erreur serveur lors de la récupération des états." });
             }
         }
@@ -119,7 +119,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"GetEtatDesVentesDepart Error: Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, new { error = "Erreur serveur lors de la récupération des états." });
             }
         }
@@ -226,7 +226,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ViewEtatDesVentesArrivee Error: ID={id}, Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, "Erreur serveur lors du chargement des détails.");
             }
         }
@@ -332,7 +332,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ViewEtatDesVentesDepart Error: ID={id}, Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return StatusCode(500, "Erreur serveur lors du chargement des détails.");
             }
         }
@@ -422,7 +422,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ValidateEtatDesVentesDepart Error: ID={request.Id}, Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, error = "Erreur serveur lors de la validation." });
             }
         }
@@ -511,7 +511,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ValidateEtatDesOffresArrivee Error: ID={request.Id}, Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, error = "Erreur serveur lors de la validation." });
             }
         }
@@ -544,7 +544,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ValidateEtatDesOffresDepart Error: ID={request.Id}, Message={ex.Message}, StackTrace={ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, error = "Erreur serveur lors de la validation." });
             }
         }
@@ -784,8 +784,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in CompareSalesReports: {ex.Message}\n{ex.StackTrace}");
-                return StatusCode(500, new { success = false, message = $"Server error: {ex.Message}" });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return StatusCode(500, new { success = false, message = "Une erreur interne s'est produite." });
             }
         }
 
@@ -912,8 +912,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in CompareOffersReports: {ex.Message}\n{ex.StackTrace}");
-                return StatusCode(500, new { success = false, message = $"Server error: {ex.Message}" });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return StatusCode(500, new { success = false, message = "Une erreur interne s'est produite." });
             }
         }
         [HttpGet]
@@ -996,8 +996,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in DeleteOffersComparison: {ex.Message}\n{ex.StackTrace}");
-                return Json(new { success = false, message = $"Error deleting comparison: {ex.Message}" });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return Json(new { success = false, message = "Une erreur s'est produite lors de la suppression." });
             }
         }
 

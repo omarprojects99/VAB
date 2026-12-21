@@ -1,4 +1,4 @@
-﻿@*
+@*
     For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
 *@
 @{
@@ -305,10 +305,10 @@
                                             Paramètres du compte
                                         </a>
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item text-danger" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">logout</i>
                                             Déconnexion
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                             </li>

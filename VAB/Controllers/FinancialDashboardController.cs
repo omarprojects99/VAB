@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using VAB.Data;
 using VAB.ViewModel;
@@ -12,10 +12,12 @@ namespace VAB.Controllers
     public class FinancialDashboardController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<FinancialDashboardController> _logger;
 
-        public FinancialDashboardController(ApplicationDbContext context)
+        public FinancialDashboardController(ApplicationDbContext context, ILogger<FinancialDashboardController> logger)
         {
             _context = context;
+            _logger = logger;
         }
 
         // Default action - this will handle /FinancialDashboard and /FinancialDashboard/Index
@@ -154,9 +156,8 @@ namespace VAB.Controllers
             catch (Exception ex)
             {
                 // Log the error and provide default values
-                Console.WriteLine($"Error loading dashboard data: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 // Initialize with default values to prevent null reference errors
                 viewModel.RecentCommissions = new List<RecentCommissionViewModel>();
                 viewModel.RecentTrousDeCaisse = new List<RecentTrouDeCaisseViewModel>();
@@ -203,7 +204,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetCommissionTrends: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return new List<MonthlyTrendViewModel>();
             }
         }
@@ -238,7 +239,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetRedevanceTrends: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return new List<MonthlyTrendViewModel>();
             }
         }
@@ -330,7 +331,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetTopPncPerformance: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return new List<TopPncPerformance>();
             }
         }
@@ -392,7 +393,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetMonthlyRevenues: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return new List<MonthlyRevenueViewModel>();
             }
         }
@@ -445,8 +446,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in GetChartData: {ex.Message}");
-                return Json(new { error = ex.Message });
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                return Json(new { error = "Une erreur s'est produite lors du chargement des données." });
             }
         }
 

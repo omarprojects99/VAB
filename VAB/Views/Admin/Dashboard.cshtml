@@ -1,4 +1,4 @@
-﻿@model VAB.ViewModel.DashboardViewModel
+@model VAB.ViewModel.DashboardViewModel
 @{
     Layout = null;
 }
@@ -58,9 +58,9 @@
                                             <i class="material-icons">supervisor_account</i> Account Settings
                                         </a>
                                         <div class="menu-dropdown-divider"></div>
-                                        <a class="dropdown-item" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">exit_to_app</i> Logout
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                             </li>

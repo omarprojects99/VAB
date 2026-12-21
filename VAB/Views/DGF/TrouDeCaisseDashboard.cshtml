@@ -1,4 +1,4 @@
-﻿@model VAB.ViewModel.TrouDeCaisseDashboardViewModel
+@model VAB.ViewModel.TrouDeCaisseDashboardViewModel
 @{
     ViewData["Title"] = "Tableau de Bord - Trous de Caisse";
     Layout = null;
@@ -314,10 +314,10 @@
                                             Paramètres du compte
                                         </a>
                                         <div class="dropdown-divider"></div>
-                                        <a class="dropdown-item text-danger" asp-controller="Account" asp-action="Logout">
+                                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline;margin:0">@Html.AntiForgeryToken()<button type="submit" class="dropdown-item text-danger" style="border:0;background:none;text-align:left">
                                             <i class="material-icons">logout</i>
                                             Déconnexion
-                                        </a>
+                                        </button></form>
                                     </div>
                                 }
                             </li>

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VAB.ViewModel;
@@ -16,12 +16,14 @@ namespace VAB.Controllers
         private readonly UserManager<User> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly ApplicationDbContext _context;
+        private readonly ILogger<AdminController> _logger;
 
-        public AdminController(UserManager<User> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context)
+        public AdminController(UserManager<User> userManager, RoleManager<IdentityRole> roleManager, ApplicationDbContext context, ILogger<AdminController> logger)
         {
             _userManager = userManager;
             _roleManager = roleManager;
             _context = context;
+            _logger = logger;
         }
 
         // Users List
@@ -158,8 +160,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Exception in AddUser: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "Une erreur inattendue s'est produite lors de la création de l'utilisateur" });
             }
         }
@@ -393,8 +395,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error updating user: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 var message = "An unexpected error occurred while updating the user";
 
                 if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
@@ -448,7 +450,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error deactivating user: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "An unexpected error occurred" });
             }
         }
@@ -480,7 +482,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error reactivating user: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "An unexpected error occurred" });
             }
         }
@@ -510,7 +512,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error resetting password: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "An unexpected error occurred" });
             }
         }
@@ -538,7 +540,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error setting password: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "An unexpected error occurred" });
             }
         }
@@ -626,7 +628,7 @@ namespace VAB.Controllers
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("SQL ERROR: " + ex.Message);
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                     ModelState.AddModelError(string.Empty, "An error occurred while saving. Try again.");
                 }
             }
@@ -688,7 +690,7 @@ namespace VAB.Controllers
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("SQL ERROR: " + ex.Message);
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                     ModelState.AddModelError(string.Empty, "An error occurred while updating the category. Please try again.");
                 }
             }
@@ -766,8 +768,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Database Error: {ex.Message}");
-                ModelState.AddModelError("", $"Error saving article: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ModelState.AddModelError("", "Une erreur s'est produite lors de l'enregistrement de l'article.");
+                _logger.LogError(ex, "Erreur lors de l'enregistrement de l'article.");
                 return PartialView(model);
             }
         }
@@ -827,8 +830,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Database Error: {ex.Message}");
-                ModelState.AddModelError("", $"Error updating article: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ModelState.AddModelError("", "Une erreur s'est produite lors de la modification de l'article.");
+                _logger.LogError(ex, "Erreur lors de la modification de l'article.");
                 return PartialView(model);
             }
         }
@@ -935,8 +939,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Erreur base de données: {ex.Message}");
-                ModelState.AddModelError("", $"Erreur lors de l'ajout du prix: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ModelState.AddModelError("", "Une erreur s'est produite lors de l'ajout du prix.");
+                _logger.LogError(ex, "Erreur lors de l'ajout du prix.");
                 var article = await _context.Articles.FindAsync(model.ArticleId);
                 ViewBag.Article = article;
                 ViewBag.PriceHistory = await _context.Prix
@@ -1038,8 +1043,9 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Erreur base de données: {ex.Message}");
-                ModelState.AddModelError("", $"Erreur lors de la mise à jour du prix: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                ModelState.AddModelError("", "Une erreur s'est produite lors de la mise à jour du prix.");
+                _logger.LogError(ex, "Erreur lors de la mise à jour du prix.");
                 var article = await _context.Articles.FindAsync(model.ArticleId);
                 ViewBag.Article = article;
                 ViewBag.CategoryId = Request.Query["categoryId"].ToString();
@@ -1076,8 +1082,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                System.Diagnostics.Debug.WriteLine($"Erreur base de données: {ex.Message}");
-                return Json(new { success = false, message = $"Erreur lors de la suppression du prix: {ex.Message}" });
+                _logger.LogError(ex, "Erreur lors de la suppression du prix.");
+                return Json(new { success = false, message = "Une erreur s'est produite lors de la suppression du prix." });
             }
         }
 
@@ -1195,7 +1201,7 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Dashboard error: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 // Return empty dashboard on error
                 return View(new DashboardViewModel());
             }
@@ -1296,8 +1302,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"❌ ERROR in GetUserRelationshipDetails: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return new UserRelationshipInfo
                 {
                     UserId = userId,
@@ -1410,8 +1416,8 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"💥 EXCEPTION in DeleteOrDeactivateUser: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new { success = false, message = "Une erreur inattendue s'est produite" });
             }
         }
@@ -1479,12 +1485,12 @@ namespace VAB.Controllers
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"💥 EXCEPTION in TestUserRelationships: {ex.Message}");
+                _logger.LogError(ex, "Une erreur inattendue s'est produite.");
                 return Json(new
                 {
                     success = false,
-                    message = ex.Message,
-                    stackTrace = ex.StackTrace
+                    message = "Une erreur s'est produite.",
+                    stackTrace = (string?)null
                 });
             }
         }
@@ -1532,7 +1538,7 @@ namespace VAB.Controllers
                 return Json(new
                 {
                     success = false,
-                    message = ex.Message
+                    message = "Une erreur s'est produite."
                 });
             }
         }

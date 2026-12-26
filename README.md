@@ -10,11 +10,11 @@ The screenshot assets below use fictitious data only.
 
 ### Login
 
-![Fictitious login screen](docs/screenshots/login.svg)
+![Fictitious login screen](docs/screenshots/login.PNG)
 
 ### Dashboard
 
-![Fictitious agent dashboard](docs/screenshots/dashboard.svg)
+![Fictitious agent dashboard](docs/screenshots/dashboard.PNG)
 
 ## Architecture
 
